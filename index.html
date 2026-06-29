@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Clase 9 — Casuísticas 6–10</title>
+<style>
+  @import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Crimson+Pro:ital,wght@0,400;0,600;1,400&display=swap");
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --navy:#1a2744;--navy-mid:#243460;--gold:#c8922a;
+    --ink:#1c1c1e;--ink-2:#3a3a3c;--ink-3:#6e6e73;--rule:#d4d4d8;
+    --bg:#f7f6f2;--white:#fff;--green:#1a6640;--green-lt:#e6f4ec;
+    --red:#8b1a1a;--red-lt:#faeaea;
+  }
+  body{font-family:"Inter",sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;padding:0 0 4rem}
+  .exam-header{background:var(--navy);color:var(--white);padding:2rem 2rem 1.75rem;position:relative}
+  .exam-header::after{content:"";position:absolute;bottom:0;left:0;right:0;height:4px;background:var(--gold)}
+  .hinner{max-width:780px;margin:0 auto}
+  .etag{font-size:10px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin-bottom:.6rem}
+  .etitle{font-family:"Crimson Pro",Georgia,serif;font-size:clamp(1.45rem,3.5vw,2rem);font-weight:600;line-height:1.2;margin-bottom:.35rem}
+  .esub{font-size:.82rem;color:rgba(255,255,255,.55);margin-bottom:1.2rem}
+  .meta-row{display:flex;flex-wrap:wrap;gap:.6rem}
+  .mpill{font-size:.72rem;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15);border-radius:3px;padding:.2rem .7rem;color:rgba(255,255,255,.7)}
+  .pwrap{max-width:780px;margin:1.25rem auto 0;padding:0 2rem}
+  .ptop{display:flex;justify-content:space-between;font-size:.72rem;color:var(--ink-3);margin-bottom:.35rem}
+  .ptrack{height:4px;background:var(--rule);border-radius:2px;overflow:hidden}
+  .pfill{height:100%;background:var(--gold);border-radius:2px;width:20%;transition:width .4s ease}
+  .dots{max-width:780px;margin:1rem auto 0;padding:0 2rem;display:flex;gap:.5rem}
+  .dot{width:30px;height:30px;border-radius:50%;border:2px solid var(--rule);background:var(--white);font-size:.72rem;font-weight:600;color:var(--ink-3);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .2s;flex-shrink:0}
+  .dot.active{border-color:var(--navy);background:var(--navy);color:var(--white)}
+  .dot.ok{border-color:var(--green);background:var(--green-lt);color:var(--green)}
+  .dot.fail{border-color:var(--red);background:var(--red-lt);color:var(--red)}
+  .main{max-width:780px;margin:1.5rem auto 0;padding:0 2rem}
+  .qcard{background:var(--white);border:1px solid var(--rule);border-radius:8px;overflow:hidden;display:none}
+  .qcard.active{display:block}
+  .qhead{padding:1.4rem 1.5rem 1.1rem;border-bottom:1px solid var(--rule)}
+  .qeye{font-size:.7rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);margin-bottom:.5rem}
+  .qstem{font-family:"Crimson Pro",Georgia,serif;font-size:1.08rem;line-height:1.65;color:var(--ink)}
+  .qbody{padding:1.1rem 1.5rem 1.4rem}
+  .opt{display:flex;align-items:flex-start;gap:.75rem;padding:.65rem .8rem;border:1.5px solid var(--rule);border-radius:5px;margin-bottom:.5rem;cursor:pointer;transition:border-color .15s,background .15s;user-select:none}
+  .opt:last-of-type{margin-bottom:0}
+  .opt:hover:not(.locked){border-color:var(--navy-mid);background:#f0f3fa}
+  .opt.sel{border-color:var(--navy);background:#edf0f9}
+  .opt.cor{border-color:var(--green);background:var(--green-lt)}
+  .opt.wrg{border-color:var(--red);background:var(--red-lt)}
+  .opt.locked{cursor:default}
+  .obadge{flex-shrink:0;width:24px;height:24px;border-radius:50%;border:1.5px solid var(--rule);font-size:.72rem;font-weight:700;color:var(--ink-3);display:flex;align-items:center;justify-content:center;margin-top:.1rem;transition:all .15s}
+  .opt.sel .obadge{border-color:var(--navy);color:var(--navy)}
+  .opt.cor .obadge{border-color:var(--green);color:var(--green)}
+  .opt.wrg .obadge{border-color:var(--red);color:var(--red)}
+  .otext{font-size:.875rem;line-height:1.6;color:var(--ink-2);padding-top:.05rem}
+  .opt.cor .otext{color:var(--green);font-weight:500}
+  .opt.wrg .otext{color:var(--red)}
+  .acts{display:flex;align-items:center;gap:.75rem;margin-top:1.1rem;flex-wrap:wrap}
+  .bcheck{padding:.55rem 1.4rem;background:var(--navy);color:var(--white);font-size:.8rem;font-weight:500;border:none;border-radius:4px;cursor:pointer;transition:background .15s,opacity .15s}
+  .bcheck:disabled{opacity:.35;cursor:not-allowed}
+  .bcheck:hover:not(:disabled){background:var(--navy-mid)}
+  .bnext{padding:.55rem 1.4rem;background:var(--gold);color:var(--white);font-size:.8rem;font-weight:500;border:none;border-radius:4px;cursor:pointer;display:none;transition:background .15s}
+  .bnext:hover{background:#b07a20}
+  .rbadge{font-size:.75rem;font-weight:600;padding:.3rem .7rem;border-radius:3px;display:none}
+  .rbadge.ok{display:inline-block;background:var(--green-lt);color:var(--green)}
+  .rbadge.fail{display:inline-block;background:var(--red-lt);color:var(--red)}
+  .exp{display:none;margin-top:1rem;padding:.9rem 1rem;background:var(--bg);border-left:3px solid var(--gold);border-radius:0 4px 4px 0}
+  .exp.vis{display:block}
+  .explbl{font-size:.68rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);margin-bottom:.35rem}
+  .exptext{font-size:.855rem;line-height:1.65;color:var(--ink-2)}
+  .exptext strong{color:var(--ink);font-weight:600}
+  .final{display:none;background:var(--navy);color:var(--white);border-radius:8px;padding:2rem;text-align:center;margin-top:1.5rem}
+  .final.vis{display:block}
+  .fscore{font-family:"Crimson Pro",serif;font-size:3rem;font-weight:600;color:var(--gold)}
+  .flbl{font-size:.85rem;color:rgba(255,255,255,.65);margin-top:.25rem;margin-bottom:1.25rem}
+  .breset{padding:.6rem 1.5rem;background:transparent;color:var(--white);font-size:.82rem;font-weight:500;border:1.5px solid rgba(255,255,255,.35);border-radius:4px;cursor:pointer;transition:background .15s}
+  .breset:hover{background:rgba(255,255,255,.1)}
+  @media(max-width:520px){.main,.pwrap,.dots{padding:0 1rem}.qhead,.qbody{padding-left:1rem;padding-right:1rem}}
+</style>
+</head>
+<body>
+
+<header class="exam-header">
+  <div class="hinner">
+    <p class="etag">EBR Secundaria Inglés &middot; Nombramiento y Ascenso</p>
+    <h1 class="etitle">Clase 9 &mdash; Casuísticas (6&ndash;10)</h1>
+    <p class="esub">Desarrollo del estudiante adolescente &middot; aplicación en el aula de inglés</p>
+    <div class="meta-row">
+      <span class="mpill">5 preguntas</span>
+      <span class="mpill">Situaciones reales de aula</span>
+      <span class="mpill">Una pregunta a la vez</span>
+    </div>
+  </div>
+</header>
+
+<div class="pwrap">
+  <div class="ptop"><span id="plbl">Pregunta 6 de 10</span><span id="ppct">20%</span></div>
+  <div class="ptrack"><div class="pfill" id="pfill"></div></div>
+</div>
+<div class="dots">
+  <div class="dot active" id="d1">6</div>
+  <div class="dot" id="d2">7</div>
+  <div class="dot" id="d3">8</div>
+  <div class="dot" id="d4">9</div>
+  <div class="dot" id="d5">10</div>
+</div>
+
+<main class="main">
+
+<!-- ====================================================
+  Q6  Imaginary audience — speaking anxiety
+  Original: a=low cognitive demand  b=imaginary audience★  c=unconscious incompetence
+  Shuffled:  A=imaginary audience★  B=unconscious incompetence  C=low cognitive demand
+  Correct → A
+==================================================== -->
+<div class="qcard active" id="q1">
+  <div class="qhead">
+    <p class="qeye">Pregunta 6</p>
+    <p class="qstem">A secondary English teacher notices that when she asks students to present their work in front of the whole class, many of them freeze, blush, or refuse to participate. A colleague suggests this is simply laziness. The teacher disagrees. Which explanation better describes what is happening?</p>
+  </div>
+  <div class="qbody">
+    <div class="opt" onclick="sel(this,'q1','A')"><span class="obadge">A</span><span class="otext">The students are manifesting imaginary audience bias &mdash; they believe their classmates are intensely focused on their every mistake, which generates speaking anxiety.</span></div>
+    <div class="opt" onclick="sel(this,'q1','B')"><span class="obadge">B</span><span class="otext">The students are in the unconscious incompetence stage &mdash; they do not know they are making errors.</span></div>
+    <div class="opt" onclick="sel(this,'q1','C')"><span class="obadge">C</span><span class="otext">The students are experiencing low cognitive demand &mdash; the task is too easy and they are bored.</span></div>
+    <div class="acts">
+      <button class="bcheck" id="q1-btn" disabled onclick="chk('q1','A',1)">Verificar respuesta</button>
+      <span class="rbadge" id="q1-rb"></span>
+      <button class="bnext" id="q1-nx" onclick="goTo(2)">Siguiente &rarr;</button>
+    </div>
+    <div class="exp" id="q1-exp">
+      <p class="explbl">Explicación &mdash; Respuesta correcta: A</p>
+      <p class="exptext">La <strong>audiencia imaginaria</strong> (Elkind, 1967) es el sesgo cognitivo adolescente por el que el estudiante cree que todos están obsesionados con sus errores. Esto produce <strong>speaking anxiety</strong> real &mdash; no es pereza ni incompetencia. La solución pedagógica es diseñar interacciones graduales: primero en parejas, luego en grupos pequeños, y finalmente exposición al grupo grande cuando la confianza esté construida. La C confunde ansiedad con aburrimiento. La B describe un concepto diferente (consciencia del propio error).</p>
+    </div>
+  </div>
+</div>
+
+<!-- ====================================================
+  Q7  Personal fable — invincibility / risk behaviour
+  Original: a=formal operational  b=personal fable★  c=imaginary audience
+  Shuffled:  A=imaginary audience  B=formal operational  C=personal fable★
+  Correct → C
+==================================================== -->
+<div class="qcard" id="q2">
+  <div class="qhead">
+    <p class="qeye">Pregunta 7</p>
+    <p class="qstem">A 15-year-old student tells his teacher: &ldquo;I know you say smoking is dangerous, but I won&rsquo;t get addicted &mdash; that happens to other people, not me. I&rsquo;m different.&rdquo; Which adolescent characteristic does this statement illustrate?</p>
+  </div>
+  <div class="qbody">
+    <div class="opt" onclick="sel(this,'q2','A')"><span class="obadge">A</span><span class="otext">Imaginary audience &mdash; the student thinks others are watching and judging his choices.</span></div>
+    <div class="opt" onclick="sel(this,'q2','B')"><span class="obadge">B</span><span class="otext">Formal operational thinking &mdash; the student is applying logical reasoning to evaluate risks.</span></div>
+    <div class="opt" onclick="sel(this,'q2','C')"><span class="obadge">C</span><span class="otext">Personal fable &mdash; the student believes his experiences and vulnerability are unique, making him feel invincible to consequences that affect others.</span></div>
+    <div class="acts">
+      <button class="bcheck" id="q2-btn" disabled onclick="chk('q2','C',2)">Verificar respuesta</button>
+      <span class="rbadge" id="q2-rb"></span>
+      <button class="bnext" id="q2-nx" onclick="goTo(3)">Siguiente &rarr;</button>
+    </div>
+    <div class="exp" id="q2-exp">
+      <p class="explbl">Explicación &mdash; Respuesta correcta: C</p>
+      <p class="exptext">La <strong>fábula personal</strong> (Elkind, 1967) lleva al adolescente a sentir que sus experiencias son únicas y que las consecuencias negativas que afectan a los demás no le aplican a él. Este sesgo puede derivar en conductas de riesgo y resistencia a la orientación del docente. La A describe el sesgo opuesto (miedo al juicio ajeno). La B confunde un sesgo cognitivo con una capacidad de razonamiento &mdash; el estudiante no está razonando lógicamente, está negando el riesgo.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ====================================================
+  Q8  Differentiated instruction — same content, different scaffolding
+  Original: a=differentiated★  b=simplified  c=peer support
+  Shuffled:  A=peer support  B=differentiated★  C=simplified
+  Correct → B
+==================================================== -->
+<div class="qcard" id="q3">
+  <div class="qhead">
+    <p class="qeye">Pregunta 8</p>
+    <p class="qstem">A teacher designs a vocabulary learning activity where she gives all students the same list of 30 new words. Students who need more support receive a glossary with definitions and visual clues. Students with stronger command receive only the word list and must infer meanings from context. All students then use the vocabulary in a writing task. Which principle is the teacher applying?</p>
+  </div>
+  <div class="qbody">
+    <div class="opt" onclick="sel(this,'q3','A')"><span class="obadge">A</span><span class="otext">Peer support &mdash; the teacher is asking stronger students to help those who need more support.</span></div>
+    <div class="opt" onclick="sel(this,'q3','B')"><span class="obadge">B</span><span class="otext">Differentiated instruction &mdash; same content and objective for all, but different levels of scaffolding based on student needs.</span></div>
+    <div class="opt" onclick="sel(this,'q3','C')"><span class="obadge">C</span><span class="otext">Simplified instruction &mdash; the teacher is lowering the learning goal for students who need more support.</span></div>
+    <div class="acts">
+      <button class="bcheck" id="q3-btn" disabled onclick="chk('q3','B',3)">Verificar respuesta</button>
+      <span class="rbadge" id="q3-rb"></span>
+      <button class="bnext" id="q3-nx" onclick="goTo(4)">Siguiente &rarr;</button>
+    </div>
+    <div class="exp" id="q3-exp">
+      <p class="explbl">Explicación &mdash; Respuesta correcta: B</p>
+      <p class="exptext">La <strong>diferenciación efectiva</strong> (Tomlinson, 1999) mantiene el mismo objetivo de aprendizaje y el mismo contenido para todos, pero ajusta el nivel de andamiaje. Dar el glosario con pistas visuales no reduce la exigencia &mdash; es un <strong>soporte temporal</strong> que se retira cuando el alumno ya no lo necesita. No es simplificación (C) porque el objetivo de aprendizaje no cambia, ni es peer support (A) porque los estudiantes trabajan de forma individual con materiales distintos.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ====================================================
+  Q9  Extension task — fast finisher
+  Original: a=repeat task  b=extension task★  c=help teacher
+  Shuffled:  A=extension task★  B=help teacher  C=repeat task
+  Correct → A
+==================================================== -->
+<div class="qcard" id="q4">
+  <div class="qhead">
+    <p class="qeye">Pregunta 9</p>
+    <p class="qstem">A teacher observes that one of her students finishes all speaking tasks much faster than her classmates and then sits waiting with nothing to do. Which action best reflects differentiated attention for this student?</p>
+  </div>
+  <div class="qbody">
+    <div class="opt" onclick="sel(this,'q4','A')"><span class="obadge">A</span><span class="otext">Give the student an extension task &mdash; for example, asking her to create a new dialogue using more complex structures (&ldquo;going to&rdquo; + &ldquo;might&rdquo; + conditional) and present it to a different pair.</span></div>
+    <div class="opt" onclick="sel(this,'q4','B')"><span class="obadge">B</span><span class="otext">Allow the student to help the teacher prepare materials for the next class.</span></div>
+    <div class="opt" onclick="sel(this,'q4','C')"><span class="obadge">C</span><span class="otext">Ask the student to repeat the same task again to reinforce the language structure.</span></div>
+    <div class="acts">
+      <button class="bcheck" id="q4-btn" disabled onclick="chk('q4','A',4)">Verificar respuesta</button>
+      <span class="rbadge" id="q4-rb"></span>
+      <button class="bnext" id="q4-nx" onclick="goTo(5)">Siguiente &rarr;</button>
+    </div>
+    <div class="exp" id="q4-exp">
+      <p class="explbl">Explicación &mdash; Respuesta correcta: A</p>
+      <p class="exptext">Los <strong>extension tasks</strong> no son &ldquo;más de lo mismo&rdquo; &mdash; son actividades de <strong>mayor complejidad o creatividad</strong> que mantienen al alumno avanzado motivado y cognitivamente desafiado dentro del mismo objetivo de aprendizaje. La C es repetición innecesaria (baja demanda, no añade valor). La B desvía al alumno del aprendizaje del idioma sin un propósito pedagógico claro &mdash; ayudar al docente no desarrolla la competencia comunicativa.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ====================================================
+  Q10  Imaginary audience — speaking avoidance / pair work solution
+  Original: a=tell her to try harder  b=pair work★  c=write instead
+  Shuffled:  A=write instead  B=tell her to try harder  C=pair work★
+  Correct → C
+==================================================== -->
+<div class="qcard" id="q5">
+  <div class="qhead">
+    <p class="qeye">Pregunta 10</p>
+    <p class="qstem">A student consistently avoids using new vocabulary in spoken tasks because she is afraid of mispronouncing words in front of her classmates. Her teacher wants to address this without removing the speaking requirement. Which strategy is most appropriate?</p>
+  </div>
+  <div class="qbody">
+    <div class="opt" onclick="sel(this,'q5','A')"><span class="obadge">A</span><span class="otext">Allow the student to write her responses instead of speaking until she feels confident.</span></div>
+    <div class="opt" onclick="sel(this,'q5','B')"><span class="obadge">B</span><span class="otext">Tell the student that making mistakes is normal and she should just try harder.</span></div>
+    <div class="opt" onclick="sel(this,'q5','C')"><span class="obadge">C</span><span class="otext">Design a pair work activity first, where the student practises the vocabulary with one trusted partner before any group or whole-class presentation &mdash; gradually reducing the social pressure.</span></div>
+    <div class="acts">
+      <button class="bcheck" id="q5-btn" disabled onclick="chk('q5','C',5)">Verificar respuesta</button>
+      <span class="rbadge" id="q5-rb"></span>
+      <button class="bnext" id="q5-nx" onclick="showFinal()">Ver resultados &rarr;</button>
+    </div>
+    <div class="exp" id="q5-exp">
+      <p class="explbl">Explicación &mdash; Respuesta correcta: C</p>
+      <p class="exptext">La estrategia en C responde directamente a la <strong>audiencia imaginaria</strong>: empieza en el contexto de menor presión social (una pareja de confianza) y avanza gradualmente hacia audiencias más grandes. Este diseño respeta el desarrollo socioemocional del adolescente sin eliminar el objetivo de speaking. La B ignora el componente afectivo &mdash; decirle que &ldquo;intente más&rdquo; no modifica el sesgo cognitivo. La A elimina el speaking por completo, que es precisamente la habilidad que se necesita desarrollar.</p>
+    </div>
+  </div>
+</div>
+
+<!-- FINAL -->
+<div class="final" id="final">
+  <p class="fscore" id="fscore">&mdash; / 5</p>
+  <p class="flbl">Resultado final &middot; Casuísticas Clase 9 (Preguntas 6&ndash;10)</p>
+  <button class="breset" onclick="resetAll()">Reiniciar práctica</button>
+</div>
+
+</main>
+
+<script>
+const ans={}, cor={q1:"A",q2:"C",q3:"B",q4:"A",q5:"C"};
+let cur=1;
+const labels=[6,7,8,9,10];
+
+function sel(el,qid,letter){
+  const c=document.getElementById(qid);
+  if(c.classList.contains("locked")) return;
+  c.querySelectorAll(".opt").forEach(o=>o.classList.remove("sel"));
+  el.classList.add("sel"); ans[qid]=letter;
+  document.getElementById(qid+"-btn").disabled=false;
+}
+
+function chk(qid,cl,n){
+  const c=document.getElementById(qid);
+  if(c.classList.contains("locked")) return;
+  c.classList.add("locked");
+  const ch=ans[qid];
+  c.querySelectorAll(".opt").forEach(o=>{
+    o.classList.add("locked");
+    const l=o.querySelector(".obadge").textContent.trim();
+    if(l===cl) o.classList.add("cor");
+    else if(l===ch&&ch!==cl) o.classList.add("wrg");
+  });
+  const rb=document.getElementById(qid+"-rb");
+  document.getElementById(qid+"-btn").style.display="none";
+  if(ch===cl){rb.textContent="✓ Correcto";rb.className="rbadge ok";}
+  else{rb.textContent="✗ Incorrecto";rb.className="rbadge fail";}
+  document.getElementById(qid+"-exp").classList.add("vis");
+  document.getElementById(qid+"-nx").style.display="inline-block";
+  const dot=document.getElementById("d"+n);
+  dot.className="dot "+(ch===cl?"ok":"fail");
+}
+
+function goTo(n){
+  document.querySelectorAll(".qcard").forEach(c=>c.classList.remove("active"));
+  document.getElementById("q"+n).classList.add("active");
+  document.querySelectorAll(".dot").forEach((d,i)=>{
+    if(!d.classList.contains("ok")&&!d.classList.contains("fail"))
+      d.className="dot"+(i===n-1?" active":"");
+  });
+  cur=n;
+  const pct=Math.round(n/5*100);
+  document.getElementById("pfill").style.width=pct+"%";
+  document.getElementById("plbl").textContent="Pregunta "+labels[n-1]+" de 10";
+  document.getElementById("ppct").textContent=pct+"%";
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function showFinal(){
+  document.querySelectorAll(".qcard").forEach(c=>c.classList.remove("active"));
+  document.getElementById("pfill").style.width="100%";
+  document.getElementById("plbl").textContent="Completado";
+  document.getElementById("ppct").textContent="100%";
+  let s=0; Object.keys(cor).forEach(k=>{if(ans[k]===cor[k])s++;});
+  document.getElementById("fscore").textContent=s+" / 5";
+  document.getElementById("final").classList.add("vis");
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function resetAll(){
+  Object.keys(ans).forEach(k=>delete ans[k]); cur=1;
+  document.querySelectorAll(".qcard").forEach(c=>{
+    c.classList.remove("locked","active");
+    c.querySelectorAll(".opt").forEach(o=>o.classList.remove("sel","cor","wrg","locked"));
+    const btn=c.querySelector(".bcheck"); btn.disabled=true; btn.style.display="";
+    const rb=c.querySelector(".rbadge"); rb.className="rbadge"; rb.textContent="";
+    c.querySelector(".exp").classList.remove("vis");
+    c.querySelector(".bnext").style.display="none";
+  });
+  document.getElementById("q1").classList.add("active");
+  document.querySelectorAll(".dot").forEach((d,i)=>{d.className="dot"+(i===0?" active":"");});
+  document.getElementById("final").classList.remove("vis");
+  document.getElementById("pfill").style.width="20%";
+  document.getElementById("plbl").textContent="Pregunta 6 de 10";
+  document.getElementById("ppct").textContent="20%";
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+</script>
+</body>
+</html>
